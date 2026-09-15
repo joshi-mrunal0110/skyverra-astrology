@@ -1,5 +1,10 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import {
+  Link,
+  useNavigate,
+  useLocation,
+} from "react-router-dom";
+
 import {
   Mail,
   Lock,
@@ -14,10 +19,11 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
 
   const navigate = useNavigate();
+  const location = useLocation();
 
-  // ==============================
+  // ======================================================
   // FORM DATA
-  // ==============================
+  // ======================================================
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -28,9 +34,9 @@ const Login = () => {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // ==============================
+  // ======================================================
   // HANDLE LOGIN
-  // ==============================
+  // ======================================================
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -38,7 +44,10 @@ const Login = () => {
     setMessage("");
     setError("");
 
-    // Check fields
+    // --------------------------------
+    // CHECK FIELDS
+    // --------------------------------
+
     if (!email || !password) {
       setError("Please enter your email and password.");
       return;
@@ -47,6 +56,10 @@ const Login = () => {
     setLoading(true);
 
     try {
+      // --------------------------------
+      // LOGIN API
+      // --------------------------------
+
       const response = await fetch(
         "http://localhost:5000/api/auth/login",
         {
@@ -65,55 +78,94 @@ const Login = () => {
 
       const data = await response.json();
 
-      // ==============================
+      // --------------------------------
       // BACKEND ERROR
-      // ==============================
+      // --------------------------------
 
       if (!response.ok) {
         setError(
           data.message || "Invalid email or password."
         );
+        setLoading(false);
         return;
       }
 
-      // ==============================
-      // LOGIN SUCCESSFUL
-      // ==============================
+      // --------------------------------
+      // CHECK TOKEN + USER
+      // --------------------------------
 
-      if (data.token) {
-        if (rememberMe) {
-          localStorage.setItem(
-            "token",
-            data.token
-          );
-
-          localStorage.setItem(
-            "user",
-            JSON.stringify(data.user)
-          );
-        } else {
-          sessionStorage.setItem(
-            "token",
-            data.token
-          );
-
-          sessionStorage.setItem(
-            "user",
-            JSON.stringify(data.user)
-          );
-        }
+      if (!data.token || !data.user) {
+        setError(
+          "Login failed. Invalid response from server."
+        );
+        setLoading(false);
+        return;
       }
+
+      // --------------------------------
+      // CLEAR OLD LOGIN DATA
+      // --------------------------------
+
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+
+      sessionStorage.removeItem("token");
+      sessionStorage.removeItem("user");
+
+      // --------------------------------
+      // STORE LOGIN DATA
+      // --------------------------------
+
+      if (rememberMe) {
+        localStorage.setItem("token", data.token);
+        localStorage.setItem(
+          "user",
+          JSON.stringify(data.user)
+        );
+      } else {
+        sessionStorage.setItem("token", data.token);
+        sessionStorage.setItem(
+          "user",
+          JSON.stringify(data.user)
+        );
+      }
+
+      // --------------------------------
+      // SUCCESS MESSAGE
+      // --------------------------------
 
       setMessage(
         data.message ||
           "Login successful! Welcome back."
       );
 
-      // Navigate to Home after showing message
-      setTimeout(() => {
-        navigate("/");
-      }, 1200);
+      // ==================================================
+      // IMPORTANT:
+      // GET THE COURSE THAT THE USER SELECTED BEFORE LOGIN
+      // ==================================================
 
+      const selectedCourse =
+        location.state?.fromCourse || null;
+
+      // --------------------------------
+      // ROLE BASED REDIRECTION
+      // --------------------------------
+
+      if (data.user?.role === "admin") {
+        // ADMIN
+        navigate("/admin/dashboard");
+      } else {
+        // NORMAL USER
+
+        navigate("/user/dashboard", {
+          state: selectedCourse
+            ? {
+                enrollCourse: selectedCourse,
+              }
+            : undefined,
+          replace: true,
+        });
+      }
     } catch (error) {
       console.error("Login error:", error);
 
@@ -125,9 +177,9 @@ const Login = () => {
     }
   };
 
-  // ==============================
+  // ======================================================
   // FORGOT PASSWORD
-  // ==============================
+  // ======================================================
 
   const handleForgotPassword = (e) => {
     e.preventDefault();
@@ -142,9 +194,9 @@ const Login = () => {
   return (
     <div className="auth-page">
 
-      {/* ==============================
+      {/* ==================================================
           LEFT SECTION
-      ============================== */}
+      ================================================== */}
 
       <div className="auth-left">
 
@@ -173,8 +225,8 @@ const Login = () => {
             <Sparkles size={22} />
 
             <span>
-              "Every soul deserves peace, clarity and
-              divine guidance."
+              "Every soul deserves peace, clarity
+              and divine guidance."
             </span>
 
           </div>
@@ -183,18 +235,17 @@ const Login = () => {
 
       </div>
 
-
-      {/* ==============================
+      {/* ==================================================
           RIGHT SECTION
-      ============================== */}
+      ================================================== */}
 
       <div className="auth-right">
 
         <div className="auth-card">
 
-          {/* ==============================
+          {/* ==================================================
               HEADER
-          ============================== */}
+          ================================================== */}
 
           <div className="auth-header">
 
@@ -211,20 +262,17 @@ const Login = () => {
 
           </div>
 
-
           <h2>
             Sign In
           </h2>
-
 
           <p>
             Login to continue your spiritual journey.
           </p>
 
-
-          {/* ==============================
+          {/* ==================================================
               SUCCESS MESSAGE
-          ============================== */}
+          ================================================== */}
 
           {message && (
             <div className="auth-success-message">
@@ -232,10 +280,9 @@ const Login = () => {
             </div>
           )}
 
-
-          {/* ==============================
+          {/* ==================================================
               ERROR MESSAGE
-          ============================== */}
+          ================================================== */}
 
           {error && (
             <div className="auth-error-message">
@@ -243,14 +290,13 @@ const Login = () => {
             </div>
           )}
 
-
-          {/* ==============================
+          {/* ==================================================
               LOGIN FORM
-          ============================== */}
+          ================================================== */}
 
           <form onSubmit={handleLogin}>
 
-            {/* Email */}
+            {/* EMAIL */}
 
             <div className="input-group">
 
@@ -268,8 +314,7 @@ const Login = () => {
 
             </div>
 
-
-            {/* Password */}
+            {/* PASSWORD */}
 
             <div className="input-group">
 
@@ -295,6 +340,11 @@ const Login = () => {
                 onClick={() =>
                   setShowPassword(!showPassword)
                 }
+                aria-label={
+                  showPassword
+                    ? "Hide password"
+                    : "Show password"
+                }
               >
                 {showPassword ? (
                   <EyeOff size={18} />
@@ -305,10 +355,9 @@ const Login = () => {
 
             </div>
 
-
-            {/* ==============================
+            {/* ==================================================
                 REMEMBER ME / FORGOT PASSWORD
-            ============================== */}
+            ================================================== */}
 
             <div className="auth-options">
 
@@ -318,14 +367,15 @@ const Login = () => {
                   type="checkbox"
                   checked={rememberMe}
                   onChange={(e) =>
-                    setRememberMe(e.target.checked)
+                    setRememberMe(
+                      e.target.checked
+                    )
                   }
                 />
 
                 Remember Me
 
               </label>
-
 
               <a
                 href="#"
@@ -336,10 +386,9 @@ const Login = () => {
 
             </div>
 
-
-            {/* ==============================
+            {/* ==================================================
                 LOGIN BUTTON
-            ============================== */}
+            ================================================== */}
 
             <button
               type="submit"
@@ -353,23 +402,17 @@ const Login = () => {
 
           </form>
 
-
-          {/* ==============================
+          {/* ==================================================
               DIVIDER
-          ============================== */}
+          ================================================== */}
 
           <div className="divider">
-
-            <span>
-              OR
-            </span>
-
+            <span>OR</span>
           </div>
 
-
-          {/* ==============================
+          {/* ==================================================
               REGISTER
-          ============================== */}
+          ================================================== */}
 
           <p className="auth-switch">
 

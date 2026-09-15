@@ -7,7 +7,7 @@ import TestimonialsSection from "./TestimonialsSection";
 import ContactSection from "./ContactSection";
 import FooterSection from "./FooterSection";
 
-/*import CoursesSection from "./CoursesSection";
+/*";
 
 import Footer from "../../components/Footer/Footer";*/
 

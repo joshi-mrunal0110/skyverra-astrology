@@ -5,23 +5,15 @@ import heroImage from "../../assets/hero-image.jpeg";
 function HeroSection() {
   return (
     <section className="hero">
-
       {/* Background Image */}
-      <img
-        src={heroImage}
-        alt="Meditation"
-        className="hero-bg"
-      />
+      <img src={heroImage} alt="Meditation" className="hero-bg" />
 
       {/* Gradient Overlay */}
       <div className="hero-overlay"></div>
 
       {/* Content */}
       <div className="hero-content">
-
-        <span className="hero-tag">
-          ✨ Awaken • Heal • Transform
-        </span>
+        <span className="hero-tag">✨ Awaken • Heal • Transform</span>
 
         <h1>
           Heal Your Energy.
@@ -30,31 +22,23 @@ function HeroSection() {
         </h1>
 
         <p>
-          Experience the power of Reiki Healing,
-          Angel Healing, Crystal Healing,
-          Sound Healing and Ancient Wisdom
-          for mind, body and soul.
+          Experience the power of Reiki Healing, Angel Healing, Crystal Healing,
+          Sound Healing and Ancient Wisdom for mind, body and soul.
         </p>
 
         <div className="hero-buttons">
-
           {/* Book A Session */}
-          <Link
-            to="/book-session"
-            className="primary-btn"
-          >
+          <Link to="/book-session" className="primary-btn">
             Book a Session
           </Link>
 
           {/* Explore Courses */}
-          <button className="secondary-btn">
+          <Link to="/courses" className="secondary-btn">
             Explore Courses
-          </button>
-
+          </Link>
         </div>
 
         <div className="hero-stats">
-
           <div>
             <h3>500+</h3>
             <p>Happy Students</p>
@@ -74,11 +58,8 @@ function HeroSection() {
             <h3>100%</h3>
             <p>Positive Feedback</p>
           </div>
-
         </div>
-
       </div>
-
     </section>
   );
 }

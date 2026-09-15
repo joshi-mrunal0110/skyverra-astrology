@@ -16,7 +16,10 @@ const register = async (req, res) => {
       confirmPassword,
     } = req.body;
 
+    // ------------------------------------------
     // Check required fields
+    // ------------------------------------------
+
     if (
       !fullName ||
       !email ||
@@ -30,7 +33,10 @@ const register = async (req, res) => {
       });
     }
 
+    // ------------------------------------------
     // Check passwords
+    // ------------------------------------------
+
     if (password !== confirmPassword) {
       return res.status(400).json({
         success: false,
@@ -38,7 +44,10 @@ const register = async (req, res) => {
       });
     }
 
+    // ------------------------------------------
     // Check existing email
+    // ------------------------------------------
+
     const [existingUser] = await pool.query(
       "SELECT id FROM users WHERE email = ?",
       [email]
@@ -51,16 +60,39 @@ const register = async (req, res) => {
       });
     }
 
+    // ------------------------------------------
     // Hash password
+    // ------------------------------------------
+
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    // ------------------------------------------
     // Insert user
+    //
+    // IMPORTANT:
+    // Normal registration ALWAYS creates a
+    // regular user.
+    //
+    // Admin accounts should NOT be created
+    // through the public registration form.
+    // ------------------------------------------
+
     const [result] = await pool.query(
       `INSERT INTO users
-      (full_name, email, mobile, password)
-      VALUES (?, ?, ?, ?)`,
-      [fullName, email, mobile, hashedPassword]
+      (full_name, email, mobile, password, role)
+      VALUES (?, ?, ?, ?, ?)`,
+      [
+        fullName,
+        email,
+        mobile,
+        hashedPassword,
+        "user",
+      ]
     );
+
+    // ------------------------------------------
+    // Successful registration
+    // ------------------------------------------
 
     return res.status(201).json({
       success: true,
@@ -85,9 +117,15 @@ const register = async (req, res) => {
 
 const login = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const {
+      email,
+      password,
+    } = req.body;
 
+    // ------------------------------------------
     // Check fields
+    // ------------------------------------------
+
     if (!email || !password) {
       return res.status(400).json({
         success: false,
@@ -95,13 +133,29 @@ const login = async (req, res) => {
       });
     }
 
+    // ------------------------------------------
     // Find user
+    //
+    // IMPORTANT:
+    // role is now selected from MySQL.
+    // ------------------------------------------
+
     const [users] = await pool.query(
-      `SELECT id, full_name, email, mobile, password
+      `SELECT
+        id,
+        full_name,
+        email,
+        mobile,
+        password,
+        role
        FROM users
        WHERE email = ?`,
       [email]
     );
+
+    // ------------------------------------------
+    // User not found
+    // ------------------------------------------
 
     if (users.length === 0) {
       return res.status(401).json({
@@ -112,7 +166,10 @@ const login = async (req, res) => {
 
     const user = users[0];
 
+    // ------------------------------------------
     // Compare password
+    // ------------------------------------------
+
     const passwordMatch = await bcrypt.compare(
       password,
       user.password
@@ -125,11 +182,20 @@ const login = async (req, res) => {
       });
     }
 
+    // ------------------------------------------
     // Create JWT
+    //
+    // The role is included in the token so
+    // protected backend routes can later verify
+    // whether the logged-in account is an admin
+    // or normal user.
+    // ------------------------------------------
+
     const token = jwt.sign(
       {
         id: user.id,
         email: user.email,
+        role: user.role,
       },
       process.env.JWT_SECRET,
       {
@@ -137,15 +203,22 @@ const login = async (req, res) => {
       }
     );
 
+    // ------------------------------------------
+    // Successful login
+    // ------------------------------------------
+
     return res.status(200).json({
       success: true,
       message: "Login successful! Welcome back.",
+
       token,
+
       user: {
         id: user.id,
         fullName: user.full_name,
         email: user.email,
         mobile: user.mobile,
+        role: user.role,
       },
     });
 
@@ -159,6 +232,10 @@ const login = async (req, res) => {
   }
 };
 
+
+// ==========================================
+// EXPORT
+// ==========================================
 
 module.exports = {
   register,

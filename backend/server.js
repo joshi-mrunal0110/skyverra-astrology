@@ -1,8 +1,19 @@
 const express = require("express");
 const cors = require("cors");
+const path = require("path");
 require("dotenv").config();
 
 const authRoutes = require("./routes/authRoutes");
+
+const bookingRoutes = require("./routes/bookingRoutes");
+
+const studentRoutes = require("./routes/studentRoutes");
+
+const enrollmentRoutes = require("./routes/enrollmentRoutes");
+
+const galleryRoutes = require("./routes/galleryRoutes");
+
+const paymentRoutes = require("./routes/paymentRoutes");
 
 const app = express();
 
@@ -26,6 +37,21 @@ app.use(express.json());
 
 app.use("/api/auth", authRoutes);
 
+app.use("/api/bookings", bookingRoutes);
+
+app.use("/api/student", studentRoutes);
+
+app.use("/api/enrollments", enrollmentRoutes);
+
+app.use("/api/gallery", galleryRoutes);
+
+app.use("/api/payments", paymentRoutes);
+
+app.use(
+  "/uploads",
+  express.static(path.join(__dirname, "uploads"))
+);
+
 
 // ==========================================
 // HOME TEST
@@ -37,6 +63,7 @@ app.get("/", (req, res) => {
     message: "Freya Soul Star Galaxy Backend is running",
   });
 });
+
 
 
 // ==========================================

@@ -1,0 +1,151 @@
+/* ======================================================
+   WHATSAPP FLYOUT
+   ====================================================== */
+
+.whatsapp-flyout {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+
+  height: 58px;
+
+  display: flex;
+  align-items: center;
+
+  background: #6b2fb3;
+  color: #ffffff;
+
+  border-radius: 30px;
+
+  text-decoration: none;
+
+  box-shadow:
+    0 8px 25px rgba(107, 47, 179, 0.28);
+
+  overflow: hidden;
+
+  z-index: 9999;
+
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    background 0.3s ease;
+}
+
+
+/* ======================================================
+   TEXT
+   ====================================================== */
+
+.whatsapp-flyout-text {
+  max-width: 0;
+  opacity: 0;
+
+  white-space: nowrap;
+
+  overflow: hidden;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  padding-left: 0;
+
+  transition:
+    max-width 0.35s ease,
+    opacity 0.25s ease,
+    padding 0.35s ease;
+}
+
+
+/* ======================================================
+   ICON
+   ====================================================== */
+
+.whatsapp-flyout-icon {
+  width: 58px;
+  height: 58px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  font-size: 30px;
+}
+
+
+/* ======================================================
+   HOVER
+   ====================================================== */
+
+.whatsapp-flyout:hover {
+  transform: translateY(-4px);
+
+  background: #8a43e7;
+
+  box-shadow:
+    0 12px 30px rgba(107, 47, 179, 0.38);
+}
+
+.whatsapp-flyout:hover .whatsapp-flyout-text {
+  max-width: 190px;
+  opacity: 1;
+
+  padding-left: 20px;
+}
+
+
+/* ======================================================
+   GOLD ACCENT
+   ====================================================== */
+
+.whatsapp-flyout::before {
+  content: "";
+
+  position: absolute;
+
+  left: 0;
+  top: 0;
+
+  width: 3px;
+  height: 100%;
+
+  background: #d6a95d;
+
+  transform: scaleY(0);
+
+  transition: transform 0.3s ease;
+}
+
+.whatsapp-flyout:hover::before {
+  transform: scaleY(1);
+}
+
+
+/* ======================================================
+   MOBILE
+   ====================================================== */
+
+@media (max-width: 768px) {
+  .whatsapp-flyout {
+    right: 16px;
+    bottom: 18px;
+
+    width: 54px;
+    height: 54px;
+
+    border-radius: 50%;
+  }
+
+  .whatsapp-flyout-text {
+    display: none;
+  }
+
+  .whatsapp-flyout-icon {
+    width: 54px;
+    height: 54px;
+
+    font-size: 28px;
+  }
+}

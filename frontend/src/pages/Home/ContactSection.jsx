@@ -58,7 +58,7 @@ const ContactSection = () => {
 
                 <h4>Call Us</h4>
 
-                <p>+91 98765 43210</p>
+                <p>+91 XXXXX XXXXX</p>
 
               </div>
 
@@ -91,7 +91,7 @@ const ContactSection = () => {
                 <h4>Location</h4>
 
                 <p>
-                  Mumbai, Maharashtra
+                  Vadodara, Gujarat
                   <br />
                   India
                 </p>
