@@ -1,3 +1,5 @@
+This is a fullstack website consisting of various functionalities including user+ admin dashboard, payment integartion, service bookings etc.
+
 # React + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
